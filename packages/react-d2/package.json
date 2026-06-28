@@ -1,0 +1,22 @@
+{
+  "name": "@render-experiments/react-d2",
+  "version": "0.0.0",
+  "description": "Diagram components reconciled into D2 source text; @terrastruct/d2 compiles and renders.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@render-experiments/reconciler-core": "workspace:*",
+    "@terrastruct/d2": "^0.1.23",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12"
+  }
+}

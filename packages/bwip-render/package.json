@@ -1,0 +1,18 @@
+{
+  "name": "@render-experiments/bwip-render",
+  "version": "0.0.0",
+  "description": "Custom bwip-js DrawingContext backends (a primitive-command sink, no reconciler).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "bwip-js": "^4.5.1",
+    "pdf-lib": "^1.17.1"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@render-experiments/reconciler-core",
+  "version": "0.0.0",
+  "description": "Shared react-reconciler host config that reconciles a React element into a plain host tree.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-reconciler": "^0.29.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-reconciler": "^0.28.9"
+  }
+}

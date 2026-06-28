@@ -1,0 +1,21 @@
+{
+  "name": "@render-experiments/react-smcat",
+  "version": "0.0.0",
+  "description": "State machine components reconciled into a layered SVG via our own longest-path layout.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@render-experiments/reconciler-core": "workspace:*",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12"
+  }
+}
