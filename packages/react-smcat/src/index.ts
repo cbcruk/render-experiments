@@ -13,3 +13,6 @@ export {
 } from "./layout.types.ts";
 export { renderSvg } from "./render-svg.ts";
 export { renderToSvg } from "./render.ts";
+export { diffLayout, edgeKey, fullPatch } from "./diff.ts";
+export type { SvgPatch, SvgPatchOp } from "./diff.types.ts";
+export { createLiveDiagram, type LiveDiagram, type LiveUpdate } from "./live.ts";
