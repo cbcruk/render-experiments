@@ -9,3 +9,4 @@ export {
 } from "./pdf-drawing.ts";
 export { renderToCommands, renderToPdf, renderToSvg } from "./render.ts";
 export { ellipseToPath, escapeXml, hexToRgb01, pointsToPath, toWinAnsi } from "./path.utils.ts";
+export { measureText, type TextMetrics } from "./measure-text.ts";

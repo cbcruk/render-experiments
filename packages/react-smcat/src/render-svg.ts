@@ -1,8 +1,9 @@
 import type { Layout, LayoutEdge, LayoutNode } from "./layout.types.ts";
 
 const NODE_RADIUS = 8;
-const BACK_BULGE = 48;
 const SELF_BULGE = 40;
+const BACK_BULGE_BASE = SELF_BULGE + 28;
+const BACK_BULGE_STEP = 52;
 
 function escapeXml(value: string): string {
   return value
@@ -28,45 +29,77 @@ function renderEdgeLabel(label: string | undefined, x: number, y: number): strin
   return `<text x="${x}" y="${y}" class="edge-label">${escapeXml(label)}</text>`;
 }
 
-function renderDownEdge(edge: LayoutEdge, source: LayoutNode, target: LayoutNode): string {
+const LABEL_CHAR_WIDTH = 7;
+
+interface RenderedEdge {
+  svg: string;
+  right: number;
+}
+
+function labelExtent(label: string | undefined, x: number): number {
+  return label ? x + label.length * LABEL_CHAR_WIDTH : x;
+}
+
+function renderDownEdge(edge: LayoutEdge, source: LayoutNode, target: LayoutNode): RenderedEdge {
   const x1 = source.x + source.width / 2;
   const y1 = source.y + source.height;
   const x2 = target.x + target.width / 2;
   const y2 = target.y;
   const path = `<path d="M${x1},${y1} L${x2},${y2}" class="edge" marker-end="url(#arrow)" />`;
-  return path + renderEdgeLabel(edge.label, (x1 + x2) / 2 + 6, (y1 + y2) / 2);
+  const labelX = (x1 + x2) / 2 + 6;
+  return {
+    svg: path + renderEdgeLabel(edge.label, labelX, (y1 + y2) / 2),
+    right: labelExtent(edge.label, labelX),
+  };
 }
 
-function renderBackEdge(edge: LayoutEdge, source: LayoutNode, target: LayoutNode): string {
+function renderBackEdge(
+  edge: LayoutEdge,
+  source: LayoutNode,
+  target: LayoutNode,
+  index: number,
+): RenderedEdge {
   const x1 = source.x + source.width;
   const y1 = source.y + source.height / 2;
   const x2 = target.x + target.width;
   const y2 = target.y + target.height / 2;
-  const controlX = Math.max(x1, x2) + BACK_BULGE;
+  const controlX = Math.max(x1, x2) + BACK_BULGE_BASE + BACK_BULGE_STEP * index;
   const path = `<path d="M${x1},${y1} C${controlX},${y1} ${controlX},${y2} ${x2},${y2}" class="edge edge-back" marker-end="url(#arrow)" />`;
-  return path + renderEdgeLabel(edge.label, controlX + 4, (y1 + y2) / 2);
+  const labelX = controlX + 4;
+  return {
+    svg: path + renderEdgeLabel(edge.label, labelX, (y1 + y2) / 2),
+    right: labelExtent(edge.label, labelX),
+  };
 }
 
-function renderSelfEdge(edge: LayoutEdge, node: LayoutNode): string {
+function renderSelfEdge(edge: LayoutEdge, node: LayoutNode): RenderedEdge {
   const x = node.x + node.width;
   const yTop = node.y + node.height * 0.3;
   const yBottom = node.y + node.height * 0.7;
   const controlX = x + SELF_BULGE;
   const path = `<path d="M${x},${yTop} C${controlX},${yTop} ${controlX},${yBottom} ${x},${yBottom}" class="edge edge-self" marker-end="url(#arrow)" />`;
-  return path + renderEdgeLabel(edge.label, controlX + 4, (yTop + yBottom) / 2);
+  const labelX = controlX + 4;
+  return {
+    svg: path + renderEdgeLabel(edge.label, labelX, (yTop + yBottom) / 2),
+    right: labelExtent(edge.label, labelX),
+  };
 }
 
-function renderEdge(edge: LayoutEdge, nodes: Map<string, LayoutNode>): string {
+function renderEdge(
+  edge: LayoutEdge,
+  nodes: Map<string, LayoutNode>,
+  backIndex: number,
+): RenderedEdge {
   const source = nodes.get(edge.from);
   const target = nodes.get(edge.to);
   if (!source || !target) {
-    return "";
+    return { svg: "", right: 0 };
   }
   switch (edge.kind) {
     case "self":
       return renderSelfEdge(edge, source);
     case "back":
-      return renderBackEdge(edge, source, target);
+      return renderBackEdge(edge, source, target, backIndex);
     default:
       return renderDownEdge(edge, source, target);
   }
@@ -83,11 +116,22 @@ const STYLE = `
 
 export function renderSvg(layout: Layout): string {
   const nodes = new Map(layout.nodes.map((node) => [node.id, node]));
-  const edges = layout.edges.map((edge) => renderEdge(edge, nodes)).join("");
+
+  let backIndex = 0;
+  let right = layout.width;
+  const edges = layout.edges
+    .map((edge) => {
+      const rendered = renderEdge(edge, nodes, edge.kind === "back" ? backIndex++ : 0);
+      right = Math.max(right, rendered.right);
+      return rendered.svg;
+    })
+    .join("");
   const states = layout.nodes.map(renderNode).join("");
 
+  const width = Math.max(layout.width, right + 8);
+
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${layout.height}" width="${width}" height="${layout.height}">`,
     `<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937" /></marker></defs>`,
     `<style>${STYLE}</style>`,
     edges,

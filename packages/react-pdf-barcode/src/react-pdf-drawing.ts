@@ -1,5 +1,5 @@
 import { Line, Path } from "@react-pdf/renderer";
-import { ellipseToPath, pointsToPath } from "@render-experiments/bwip-render";
+import { ellipseToPath, measureText, pointsToPath } from "@render-experiments/bwip-render";
 import type { DrawingContext } from "bwip-js";
 import { createElement, type ReactElement } from "react";
 
@@ -20,8 +20,8 @@ export function reactPdfDrawing(): DrawingContext<BarcodeSvg> {
     scale() {
       return null;
     },
-    measure(_str, _font, fwidth, fheight) {
-      return { width: fwidth, ascent: fheight * 0.8, descent: fheight * 0.2 };
+    measure(str, font, fwidth, fheight) {
+      return measureText(str, font, fwidth, fheight);
     },
     init(w, h) {
       width = w;

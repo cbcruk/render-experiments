@@ -1,4 +1,5 @@
 import type { DrawingContext } from "bwip-js";
+import { measureText } from "./measure-text.ts";
 import { ellipseToPath, escapeXml, pointsToPath } from "./path.utils.ts";
 
 export function svgDrawing(): DrawingContext<string> {
@@ -11,8 +12,8 @@ export function svgDrawing(): DrawingContext<string> {
     scale() {
       return null;
     },
-    measure(_str, _font, fwidth, fheight) {
-      return { width: fwidth, ascent: fheight * 0.8, descent: fheight * 0.2 };
+    measure(str, font, fwidth, fheight) {
+      return measureText(str, font, fwidth, fheight);
     },
     init(w, h) {
       width = w;

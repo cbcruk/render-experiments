@@ -1,5 +1,6 @@
 import type { DrawingContext } from "bwip-js";
 import { type Color, PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from "pdf-lib";
+import { measureText } from "./measure-text.ts";
 import { ellipseToPath, hexToRgb01, pointsToPath, toWinAnsi } from "./path.utils.ts";
 
 interface PdfState {
@@ -20,8 +21,8 @@ function sharedSink(state: PdfState) {
     scale(): null {
       return null;
     },
-    measure(_str: string, _font: string, fwidth: number, fheight: number) {
-      return { width: fwidth, ascent: fheight * 0.8, descent: fheight * 0.2 };
+    measure(str: string, font: string, fwidth: number, fheight: number) {
+      return measureText(str, font, fwidth, fheight);
     },
     line(x0: number, y0: number, x1: number, y1: number, lw: number, rgbHex: string): void {
       state.page?.drawSvgPath(`M${x0},${y0}L${x1},${y1}`, {

@@ -1,5 +1,6 @@
 import type { DrawingContext } from "bwip-js";
 import type { DrawCommand } from "./drawing.types.ts";
+import { measureText } from "./measure-text.ts";
 
 export function recordingDrawing(): DrawingContext<DrawCommand[]> {
   const commands: DrawCommand[] = [];
@@ -8,8 +9,8 @@ export function recordingDrawing(): DrawingContext<DrawCommand[]> {
     scale() {
       return null;
     },
-    measure(_str, _font, fwidth, fheight) {
-      return { width: fwidth, ascent: fheight * 0.8, descent: fheight * 0.2 };
+    measure(str, font, fwidth, fheight) {
+      return measureText(str, font, fwidth, fheight);
     },
     init(width, height) {
       commands.push({ op: "init", width, height });
