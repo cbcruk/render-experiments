@@ -8,3 +8,4 @@ export {
   type PdfPageDrawingOptions,
 } from "./pdf-drawing.ts";
 export { renderToCommands, renderToPdf, renderToSvg } from "./render.ts";
+export { ellipseToPath, escapeXml, hexToRgb01, pointsToPath, toWinAnsi } from "./path.utils.ts";
